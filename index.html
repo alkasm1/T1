@@ -1,30 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar">
 <head>
 <meta charset="UTF-8">
 <title>ALM Phone Controller</title>
+<style>
+  body { font-family: sans-serif; direction: rtl; padding: 20px; }
+  button { margin: 5px; padding: 10px; font-size: 16px; }
+  input { padding: 8px; font-size: 16px; }
+  pre { background: #eee; padding: 10px; margin-top: 20px; }
+</style>
 </head>
 <body>
-<h3>ALM Controller</h3>
 
-<input id="server" value="http://192.168.1.50:8080" style="width:100%;"><br><br>
+<h2>ALM Controller</h2>
+
+<label>عنوان الخادم:</label><br>
+<input id="server" value="http://192.168.88.244:8080" style="width:100%;"><br><br>
 
 <button onclick="sendCmd([1,1])">إعادة تشغيل إلى البوت لودر</button>
 <button onclick="sendCmd([1,2])">تفليش البوت</button>
 
-<pre id="log"></pre>
+<pre id="log">جاهز...</pre>
 
 <script>
 async function sendCmd(ids){
-  const server = document.getElementById("server").value;
-  const res = await fetch(server, {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify({ids})
-  });
-  const data = await res.json();
-  document.getElementById("log").textContent = JSON.stringify(data, null, 2);
+  const server = document.getElementById("server").value.trim();
+  const url = server.endsWith("/") ? server : server + "/";
+
+  document.getElementById("log").textContent = "جارٍ الإرسال...";
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ids})
+    });
+
+    const text = await res.text();
+    document.getElementById("log").textContent = text;
+
+  } catch (err) {
+    document.getElementById("log").textContent = "خطأ في الاتصال: " + err;
+  }
 }
 </script>
+
 </body>
 </html>
