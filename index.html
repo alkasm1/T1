@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ALM Phone Controller</title>
+</head>
+<body>
+<h3>ALM Controller</h3>
+
+<input id="server" value="http://192.168.1.50:8080" style="width:100%;"><br><br>
+
+<button onclick="sendCmd([1,1])">إعادة تشغيل إلى البوت لودر</button>
+<button onclick="sendCmd([1,2])">تفليش البوت</button>
+
+<pre id="log"></pre>
+
+<script>
+async function sendCmd(ids){
+  const server = document.getElementById("server").value;
+  const res = await fetch(server, {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ids})
+  });
+  const data = await res.json();
+  document.getElementById("log").textContent = JSON.stringify(data, null, 2);
+}
+</script>
+</body>
+</html>
